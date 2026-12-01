@@ -1,0 +1,44 @@
+[
+  {
+    "id": "UQ-0001",
+    "question": "What does WORK_COPILOT_PROMPT.md say? It was named as strategic context but was not available when the chassis was built.",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  },
+  {
+    "id": "UQ-0002",
+    "question": "Which RockFlow components could be reused? RockFlow was not reachable, so the chassis was built standalone.",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  },
+  {
+    "id": "UQ-0003",
+    "question": "Is the similarity task retrieval of precedent, de-duplication, or change tracking? The first was assumed.",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  },
+  {
+    "id": "UQ-0004",
+    "question": "Where is the rule data held, in what format, and which fields does it have?",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  },
+  {
+    "id": "UQ-0005",
+    "question": "Who will judge relevance, and how many pairs can they judge?",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  },
+  {
+    "id": "UQ-0006",
+    "question": "May scikit-learn be installed where the rule data is held?",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  },
+  {
+    "id": "UQ-0007",
+    "question": "Are the proposed thresholds (Precision@5 at least 0.60, misleading-match rate at most 0.10) the right bar for the decision?",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  }
+]

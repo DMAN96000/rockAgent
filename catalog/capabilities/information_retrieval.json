@@ -1,0 +1,126 @@
+{
+  "id": "information_retrieval",
+  "name": "Information retrieval and text similarity",
+  "purpose": "Given a query document or text, rank a corpus so that the most relevant documents come first.",
+  "task_types": [
+    "similarity_retrieval",
+    "document_search",
+    "near_duplicate_detection",
+    "ranking"
+  ],
+  "appropriate_use_cases": [
+    "Finding earlier documents similar to a new one, for example historical rules similar to a current rule.",
+    "Producing a shortlist for a person to review, where the person makes the final call.",
+    "Detecting near-duplicate or superseded text."
+  ],
+  "inappropriate_use_cases": [
+    "Deciding on its own that two documents are legally or operationally equivalent.",
+    "Corpora with no machine-readable text.",
+    "Questions that need an exhaustive answer (every relevant document) without a recall evaluation."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "document_corpus",
+      "description": "A corpus of documents, each with a stable unique identifier and machine-readable text."
+    },
+    {
+      "id": "query_set",
+      "description": "A defined set of queries (documents or text) that represent real use."
+    },
+    {
+      "id": "relevance_judgments",
+      "description": "A way to obtain human relevance judgments on retrieved results: named judges and time to judge, or existing labelled pairs."
+    }
+  ],
+  "optional_data": [
+    "Document metadata: dates, status (active, superseded, retired), category, source.",
+    "Known links between documents (supersedes, amends, duplicates).",
+    "Past search or look-up records showing which documents people actually used together."
+  ],
+  "baseline_method": {
+    "name": "TF-IDF with cosine similarity",
+    "description": "Represent each document as a TF-IDF weighted term vector, score query against corpus by cosine similarity, return the top k."
+  },
+  "advanced_methods": [
+    "BM25 ranking.",
+    "Dense sentence embeddings.",
+    "Hybrid lexical and dense retrieval.",
+    "Cross-encoder re-ranking.",
+    "Metadata-filtered retrieval."
+  ],
+  "evaluation_metrics": [
+    "Precision@k on human relevance judgments.",
+    "Misleading-match rate.",
+    "Mean reciprocal rank.",
+    "nDCG@k when graded judgments exist.",
+    "Recall@k, only when relevant documents are known exhaustively.",
+    "Inter-rater agreement on the judgments themselves."
+  ],
+  "common_failure_modes": [
+    "Shared boilerplate dominates similarity, so unrelated documents score high.",
+    "Versions or near-duplicates of one document fill the top k.",
+    "Vocabulary mismatch: the same obligation in different words scores low.",
+    "Length bias between very short and very long documents.",
+    "Superseded documents returned as if they were current precedent.",
+    "Leakage: the query document, or a later version of it, is in the corpus.",
+    "Judges see scores or ranks and anchor on them.",
+    "Precision reported without recall is read as 'finds everything relevant'."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "scikit-learn (TfidfVectorizer, cosine similarity), or a standard-library implementation if scikit-learn is not permitted."
+    ],
+    "advanced": [
+      "rank-bm25.",
+      "sentence-transformers and a locally stored model.",
+      "A vector index (only with demonstrated need)."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation.",
+    "Document text may be confidential: it must not be sent to any external service.",
+    "Pretrained models and any hosted embedding API need explicit approval and a licence review before use."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Baseline retrieval and scoring",
+      "description": "A retrieval step that ranks the corpus for each query with TF-IDF and cosine similarity, and a scoring step that turns completed human judgments into the experiment's metrics.",
+      "acceptance_criteria": [
+        "For every query, returns exactly k ranked results with scores, never including the query itself.",
+        "Produces a judgment sheet that hides scores and ranks from judges.",
+        "Computes each metric exactly as defined in the experiment proposal."
+      ]
+    },
+    {
+      "title": "Error analysis",
+      "description": "Tooling to categorise wrong and misleading matches from a recorded run.",
+      "acceptance_criteria": [
+        "Every non-relevant top-k result is assigned one failure category."
+      ]
+    },
+    {
+      "title": "One advanced method",
+      "description": "A single advanced method chosen from the error analysis, evaluated against the baseline on the same evaluation set.",
+      "acceptance_criteria": [
+        "Compared with the baseline on identical queries and judgments."
+      ]
+    }
+  ],
+  "related_skills": [
+    "deep-research (Anthropic): source evaluation and separating findings from inferences, applied to judging results. See research_guide/SKILL_SOURCES.md."
+  ],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

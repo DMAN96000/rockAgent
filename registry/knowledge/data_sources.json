@@ -1,0 +1,10 @@
+[
+  {
+    "id": "DS-0001",
+    "name": "historical_compliance_rules",
+    "description": "Current and historical compliance rules to search. Location, format, size and field names are unknown; nothing has been inspected.",
+    "provenance": "assumed",
+    "added_by": "Claude (assistant)",
+    "added_at": "2026-12-01T09:24:38Z"
+  }
+]

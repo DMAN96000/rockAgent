@@ -1,0 +1,104 @@
+{
+  "id": "reproducibility_review",
+  "name": "Reproducibility and scientific review",
+  "purpose": "Check that a result can be regenerated from its recorded evidence and that the reasoning from result to conclusion holds.",
+  "task_types": [
+    "result_audit",
+    "method_critique",
+    "replication"
+  ],
+  "appropriate_use_cases": [
+    "Re-running a recorded run from its configuration and comparing outputs.",
+    "Reviewing a concluded experiment before its capability is marked validated.",
+    "Critiquing an experiment proposal before approval."
+  ],
+  "inappropriate_use_cases": [
+    "Certifying a result whose evidence is incomplete.",
+    "Review by the same person, in the same sitting, who produced the result.",
+    "Replacing domain review of the conclusion."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "run_record",
+      "description": "A run record with complete evidence."
+    },
+    {
+      "id": "accessible_inputs",
+      "description": "Access to the same input data, verifiable by fingerprint."
+    },
+    {
+      "id": "code_at_version",
+      "description": "The code at the recorded version and the recorded dependency environment."
+    }
+  ],
+  "optional_data": [
+    "A second reviewer.",
+    "An independent sample of the data."
+  ],
+  "baseline_method": {
+    "name": "Evidence checklist and re-execution",
+    "description": "Verify each evidence item of a run, re-execute the recorded command on the fingerprinted inputs, and compare artifact fingerprints and metric values."
+  },
+  "advanced_methods": [
+    "Independent re-implementation.",
+    "Robustness checks across analysis choices.",
+    "Blinded re-judgment of a sample of human judgments."
+  ],
+  "evaluation_metrics": [
+    "Share of runs that reproduce exactly.",
+    "Size of any metric difference on re-execution.",
+    "Number of review findings that change the conclusion."
+  ],
+  "common_failure_modes": [
+    "Unpinned dependencies changing results.",
+    "Unrecorded manual steps.",
+    "Nondeterminism without a recorded seed.",
+    "Review limited to whether the code runs, not whether the conclusion follows."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "None beyond the platform's run records."
+    ],
+    "advanced": [
+      "A container or lock-file tool to rebuild environments."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Re-execution check",
+      "description": "A command that takes a run record, verifies input fingerprints, re-executes the recorded command and compares outputs.",
+      "acceptance_criteria": [
+        "Refuses to proceed if any input fingerprint differs.",
+        "Reports each artifact and metric as identical or different, with the difference."
+      ]
+    },
+    {
+      "title": "Review checklist",
+      "description": "A structured critical-review record attached to an experiment.",
+      "acceptance_criteria": [
+        "Covers design, data, analysis and interpretation."
+      ]
+    }
+  ],
+  "related_skills": [
+    "deep-research (Anthropic): checking whether a statement is confirmed fact or speculation, and stating gaps explicitly.",
+    "skill-creator (Anthropic, Apache-2.0): excluded; its evaluation loop is for prompts, not analytical methods."
+  ],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

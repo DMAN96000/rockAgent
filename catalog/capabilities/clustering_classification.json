@@ -1,0 +1,106 @@
+{
+  "id": "clustering_classification",
+  "name": "Clustering and classification",
+  "purpose": "Group similar records without labels, or assign records to known categories.",
+  "task_types": [
+    "grouping_unlabeled",
+    "categorization",
+    "label_prediction"
+  ],
+  "appropriate_use_cases": [
+    "Assigning documents or records to an agreed set of categories.",
+    "Proposing groupings for an expert to review and name.",
+    "Triage where a person confirms each assignment."
+  ],
+  "inappropriate_use_cases": [
+    "Treating clusters as real categories without expert review.",
+    "Classification without labelled examples or with labels of unknown quality.",
+    "High-stakes automatic decisions with no human check."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "feature_data",
+      "description": "Records with usable features (text or numeric fields) and stable identifiers."
+    },
+    {
+      "id": "labels_or_reviewers",
+      "description": "For classification, labelled examples per category; for clustering, experts available to review the groups."
+    },
+    {
+      "id": "holdout_plan",
+      "description": "Enough labelled data to hold some back for evaluation, untouched during development."
+    }
+  ],
+  "optional_data": [
+    "A category definition document.",
+    "Labels from more than one annotator, to measure agreement."
+  ],
+  "baseline_method": {
+    "name": "Majority class and simple linear model",
+    "description": "For classification, compare a majority-class predictor with logistic regression on TF-IDF or raw features; for clustering, k-means with a small range of k reviewed by an expert."
+  },
+  "advanced_methods": [
+    "Gradient-boosted trees.",
+    "Embedding-based classifiers.",
+    "Hierarchical or density-based clustering.",
+    "Topic models."
+  ],
+  "evaluation_metrics": [
+    "Per-class precision, recall and F1 on a held-out set.",
+    "Confusion matrix.",
+    "Expert-rated cluster coherence.",
+    "Annotator agreement."
+  ],
+  "common_failure_modes": [
+    "Evaluating on data used for training or tuning.",
+    "Accuracy hiding failure on rare classes.",
+    "Label leakage through an identifier or date field.",
+    "Cluster count chosen to tell a preferred story.",
+    "Labels that encode one annotator's habits."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "scikit-learn."
+    ],
+    "advanced": [
+      "xgboost or lightgbm.",
+      "sentence-transformers.",
+      "hdbscan."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Baseline classifier with held-out evaluation",
+      "description": "Majority-class and linear baselines evaluated on a fixed held-out split.",
+      "acceptance_criteria": [
+        "The split is fixed and fingerprinted before any model is fitted.",
+        "Reports per-class metrics, not accuracy alone."
+      ]
+    },
+    {
+      "title": "Cluster proposal for review",
+      "description": "k-means groupings exported for expert review.",
+      "acceptance_criteria": [
+        "Every cluster is exported with representative members and no preassigned name."
+      ]
+    }
+  ],
+  "related_skills": [],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

@@ -1,0 +1,100 @@
+{
+  "id": "visualization_reporting",
+  "name": "Visualization and reporting",
+  "purpose": "Communicate recorded results accurately to the people who will act on them.",
+  "task_types": [
+    "results_communication",
+    "visual_exploration"
+  ],
+  "appropriate_use_cases": [
+    "Reporting a concluded experiment to a decision maker.",
+    "Charts of evaluation records from recorded runs.",
+    "A summary of what was tested, what was found and what remains unknown."
+  ],
+  "inappropriate_use_cases": [
+    "Reporting figures that are not in a recorded run.",
+    "Charts designed to make an inconclusive result look decisive.",
+    "Dashboards before there is a stable result to show."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "recorded_runs",
+      "description": "At least one recorded run with evaluation records."
+    },
+    {
+      "id": "audience",
+      "description": "A named audience and the decision they will take."
+    }
+  ],
+  "optional_data": [
+    "House style or template.",
+    "Earlier reports on the same question."
+  ],
+  "baseline_method": {
+    "name": "Plain-text experiment report",
+    "description": "The experiment record rendered as text: proposal, observed results with their evidence status, interpretation, limitations and decision, each labelled as what it is."
+  },
+  "advanced_methods": [
+    "Static charts of metrics with intervals.",
+    "Per-query result tables.",
+    "Interactive dashboards (only with demonstrated need)."
+  ],
+  "evaluation_metrics": [
+    "Every figure in the report traces to a run record.",
+    "A reader can state the result, its uncertainty and its limits after reading.",
+    "Reviewer finds no claim stronger than the evidence."
+  ],
+  "common_failure_modes": [
+    "Truncated axes or selective ranges exaggerating an effect.",
+    "Dropping the uncertainty.",
+    "Mixing proposals and results in one table.",
+    "A polished report lending weight to a weak result."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "None beyond the platform: 'rockagent experiment show' is the baseline report."
+    ],
+    "advanced": [
+      "matplotlib.",
+      "A document format library."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Report from records",
+      "description": "A report generator that renders an experiment and its runs, with every number linked to its run.",
+      "acceptance_criteria": [
+        "Contains no number that is not in a run record.",
+        "Marks synthetic and incomplete-evidence runs visibly."
+      ]
+    },
+    {
+      "title": "Metric charts",
+      "description": "Static charts of evaluation records with intervals.",
+      "acceptance_criteria": [
+        "Axes start at a justified origin and intervals are shown."
+      ]
+    }
+  ],
+  "related_skills": [
+    "dataviz (Claude Code built-in): chart form, colour and labelling. Not yet extracted; to be reviewed when this capability is activated.",
+    "deep-research (Anthropic): stating what is uncertain or unknown in a written report."
+  ],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

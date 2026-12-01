@@ -1,0 +1,104 @@
+{
+  "id": "graph_network_analysis",
+  "name": "Graph and network analysis",
+  "purpose": "Analyse relationships between entities: what depends on, refers to or supersedes what.",
+  "task_types": [
+    "relationship_mapping",
+    "dependency_analysis",
+    "centrality",
+    "community_detection"
+  ],
+  "appropriate_use_cases": [
+    "Mapping references between rules, controls or documents.",
+    "Finding what is affected when one item changes.",
+    "Identifying heavily depended-on items."
+  ],
+  "inappropriate_use_cases": [
+    "Data with no explicit or reliably extractable relationships.",
+    "Reading centrality as importance without domain review.",
+    "Inferring relationships from co-occurrence and treating them as fact."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "entities",
+      "description": "A list of entities with stable identifiers."
+    },
+    {
+      "id": "relationships",
+      "description": "Explicit relationships between entities, with their type and source."
+    },
+    {
+      "id": "relationship_reliability",
+      "description": "Knowledge of how complete and how accurate the relationship data is."
+    }
+  ],
+  "optional_data": [
+    "Relationship dates.",
+    "Entity attributes such as category and owner."
+  ],
+  "baseline_method": {
+    "name": "Degree counts and reachability",
+    "description": "In-degree and out-degree per entity, connected components, and the set of entities reachable from a chosen entity."
+  },
+  "advanced_methods": [
+    "PageRank and betweenness centrality.",
+    "Community detection.",
+    "Relationship extraction from text.",
+    "Temporal graphs."
+  ],
+  "evaluation_metrics": [
+    "Share of sampled edges confirmed correct by an expert.",
+    "Share of known relationships present in the graph.",
+    "Expert agreement with the top-ranked entities."
+  ],
+  "common_failure_modes": [
+    "Missing edges read as absence of a relationship.",
+    "Duplicate entities splitting one node into several.",
+    "Mixing relationship types in one measure.",
+    "A visually striking graph mistaken for a finding."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "Python standard library."
+    ],
+    "advanced": [
+      "networkx.",
+      "A graph database (only with demonstrated need)."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Edge list validation and basic measures",
+      "description": "Load an edge list read-only, validate it against the entity list, and report degree, components and reachability.",
+      "acceptance_criteria": [
+        "Edges pointing at unknown entities are reported, not dropped silently.",
+        "Relationship types are kept separate."
+      ]
+    },
+    {
+      "title": "Impact query",
+      "description": "Given one entity, list everything reachable from it by relationship type.",
+      "acceptance_criteria": [
+        "Results are reproducible and carry path evidence."
+      ]
+    }
+  ],
+  "related_skills": [],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

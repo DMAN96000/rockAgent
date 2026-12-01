@@ -1,0 +1,274 @@
+{
+  "id": "NB-0001",
+  "kind": "generated_proposal",
+  "experiment_id": "EXP-0001",
+  "experiment_title": "Historical compliance-rule similarity",
+  "experiment_status": "draft",
+  "generated_at": "2026-12-01T09:24:31Z",
+  "generated_by": "Claude (assistant)",
+  "effective": false,
+  "open_proposal_items": [],
+  "data_inputs": [
+    {
+      "name": "historical_compliance_rules",
+      "description": "The body of current and historical compliance rules to search. Not inspected: its location, format, size and field names are unknown.",
+      "fields": [
+        "rule_id (required): stable unique identifier",
+        "rule_text (required): full text of the rule",
+        "effective_date (wanted): to restrict results to rules earlier than the query",
+        "status (wanted): active, superseded or retired",
+        "category or topic (wanted): to stratify the evaluation sample",
+        "superseded_by or amends (optional): known links between rules",
+        "source or jurisdiction (optional)"
+      ],
+      "provenance": "assumed"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "precision_at_5",
+      "name": "Precision@5",
+      "definition": "For each query, the number of its top five results labelled relevant, divided by 5. The metric is the mean over all evaluated queries. partially_relevant counts as not relevant. Reported with a 95% bootstrap interval resampled over queries.",
+      "direction": "higher_is_better"
+    },
+    {
+      "id": "misleading_match_rate",
+      "name": "Misleading-match rate",
+      "definition": "The number of top-five results labelled misleading, over all evaluated queries, divided by 5 times the number of evaluated queries. Reported with a 95% bootstrap interval resampled over queries.",
+      "direction": "lower_is_better"
+    },
+    {
+      "id": "lenient_precision_at_5",
+      "name": "Lenient Precision@5",
+      "definition": "As Precision@5, but counting both relevant and partially_relevant. Secondary: shows how much of the shortfall is near misses.",
+      "direction": "higher_is_better"
+    },
+    {
+      "id": "queries_with_misleading_match",
+      "name": "Share of queries with a misleading match",
+      "definition": "The share of evaluated queries with at least one top-five result labelled misleading. Secondary: how often an analyst would meet a misleading result.",
+      "direction": "lower_is_better"
+    },
+    {
+      "id": "judge_agreement_kappa",
+      "name": "Judge agreement",
+      "definition": "Cohen's kappa between the two judges on the double-judged pairs, with labels collapsed to relevant versus not relevant.",
+      "direction": "higher_is_better"
+    }
+  ],
+  "success_thresholds": [
+    {
+      "metric": "precision_at_5",
+      "op": ">=",
+      "value": 0.6
+    },
+    {
+      "metric": "misleading_match_rate",
+      "op": "<=",
+      "value": 0.1
+    }
+  ],
+  "failure_thresholds": [
+    {
+      "metric": "precision_at_5",
+      "op": "<",
+      "value": 0.4
+    },
+    {
+      "metric": "misleading_match_rate",
+      "op": ">",
+      "value": 0.2
+    }
+  ],
+  "items": [
+    {
+      "capability_id": "information_retrieval",
+      "capability_name": "Information retrieval and text similarity",
+      "status": "cataloged",
+      "implementation_status": "not_implemented",
+      "validation_status": "not_validated",
+      "validated_scopes": [],
+      "build_needed": true,
+      "instruction": "Build nothing yet. This specification takes effect when the experiment is approved.",
+      "reason_needed": "Provides the baseline: TF-IDF retrieval, the blind judgment sheet and the scoring of judgments into the two primary metrics.",
+      "step": {
+        "title": "Baseline retrieval and scoring",
+        "description": "A retrieval step that ranks the corpus for each query with TF-IDF and cosine similarity, and a scoring step that turns completed human judgments into the experiment's metrics.",
+        "acceptance_criteria": [
+          "For every query, returns exactly k ranked results with scores, never including the query itself.",
+          "Produces a judgment sheet that hides scores and ranks from judges.",
+          "Computes each metric exactly as defined in the experiment proposal."
+        ]
+      },
+      "method": "TF-IDF with cosine similarity",
+      "dependencies": [
+        "scikit-learn (TfidfVectorizer, cosine similarity), or a standard-library implementation if scikit-learn is not permitted."
+      ],
+      "security_and_approval": [
+        "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+        "Any new third-party dependency needs your approval and a licence check before installation.",
+        "Document text may be confidential: it must not be sent to any external service.",
+        "Pretrained models and any hosted embedding API need explicit approval and a licence review before use."
+      ],
+      "build_spec": {
+        "module": "src/rockagent/capabilities/information_retrieval/tfidf_baseline.py, in a new 'capabilities' package. It is the first execution module in the repository.",
+        "interface": [
+          "python -m rockagent.capabilities.information_retrieval.tfidf_baseline retrieve --config CONFIG.json --out OUT_DIR",
+          "python -m rockagent.capabilities.information_retrieval.tfidf_baseline score --config CONFIG.json --results OUT_DIR/results.csv --judgments JUDGMENTS.csv --out OUT_DIR"
+        ],
+        "inputs": [
+          "Corpus file (CSV or JSON lines), opened read-only. Field names come from the configuration: identifier and text are required; effective date and status are optional.",
+          "Query list: a text file of rule identifiers, one per line, fixed before retrieval.",
+          "For scoring: the completed judgment sheet, with exactly one label per query and result pair."
+        ],
+        "configuration": [
+          "corpus_path, query_ids_path, id_field, text_field, and optionally date_field and status_field",
+          "top_k: 5",
+          "Text normalisation: Unicode NFKC, lower-case, tokens of two or more letters or digits",
+          "Stop words: the English list built into scikit-learn, with the library version recorded",
+          "Vectoriser: unigrams, sublinear term frequency, smoothed inverse document frequency, L2 normalisation, fitted on the whole corpus",
+          "Candidate filter: exclude the query itself; exclude rules whose normalised text is identical to the query's; if date_field is set, keep only rules dated before the query",
+          "Random seed, used for shuffling the judgment sheet and for the bootstrap",
+          "Bootstrap resamples: 2000"
+        ],
+        "behaviour": [
+          "retrieve: for each query, score every eligible rule by cosine similarity and keep the top k. Ties are broken by rule identifier so that the output is deterministic.",
+          "retrieve: a query with fewer than k eligible candidates is reported and left out of the metrics. Results are never padded.",
+          "retrieve: rules excluded as exact duplicates of a query are listed in their own file, because duplicates are a finding in their own right.",
+          "score: refuses to run unless every pair in the results has exactly one valid label.",
+          "score: computes each metric exactly as defined in this proposal, with a 95% bootstrap interval resampled over queries."
+        ],
+        "outputs": [
+          "results.csv: query_id, rank, candidate_id, cosine_score",
+          "judgment_sheet.csv: pair_id, query_id, query_text, candidate_id, candidate_text, label (empty). Rows are shuffled; rank and score are left out.",
+          "excluded_duplicates.csv and skipped_queries.csv",
+          "metrics.json: each metric with its value, interval and number of queries",
+          "run_record.json in the format 'rockagent run record' accepts: fingerprints of the corpus, query list, judgment file, log and outputs; the git commit; Python and dependency versions; the exact command",
+          "run.log"
+        ],
+        "tests": [
+          "All fixtures are small synthetic corpora, stored under tests/fixtures with SYNTHETIC in the file name and in a header line.",
+          "No test reads real rule data."
+        ],
+        "out_of_scope": [
+          "BM25, embeddings, hybrid retrieval, re-ranking and any vector index.",
+          "A user interface for judging: judges fill in the CSV.",
+          "Any service, API or scheduled job.",
+          "Changes to the platform chassis beyond adding this module."
+        ],
+        "open_decisions": [
+          "Whether scikit-learn may be installed where the rule data is held. If not, the same behaviour is implemented with the standard library and the configuration records that.",
+          "The corpus file format and the real field names, unknown until the extract is inspected.",
+          "Whether rules carry an effective date, which decides whether the date filter is used."
+        ],
+        "acceptance_criteria": [
+          "On a synthetic fixture, a query never appears in its own results, and a rule with identical text is listed as an excluded duplicate.",
+          "On a synthetic fixture built with known near-copies, each near-copy is ranked first for its source rule.",
+          "Running retrieve twice with the same configuration and data produces byte-identical results.csv.",
+          "The judgment sheet has no rank or score column, and its row order does not follow rank.",
+          "score reproduces hand-computed Precision@5 and misleading-match rate on a synthetic judgment file.",
+          "score refuses a judgment file with a missing or unrecognised label.",
+          "The corpus file's fingerprint and modification time are unchanged after both commands."
+        ]
+      },
+      "acceptance_criteria": [
+        "For every query, returns exactly k ranked results with scores, never including the query itself.",
+        "Produces a judgment sheet that hides scores and ranks from judges.",
+        "Computes each metric exactly as defined in the experiment proposal.",
+        "On a synthetic fixture, a query never appears in its own results, and a rule with identical text is listed as an excluded duplicate.",
+        "On a synthetic fixture built with known near-copies, each near-copy is ranked first for its source rule.",
+        "Running retrieve twice with the same configuration and data produces byte-identical results.csv.",
+        "The judgment sheet has no rank or score column, and its row order does not follow rank.",
+        "score reproduces hand-computed Precision@5 and misleading-match rate on a synthetic judgment file.",
+        "score refuses a judgment file with a missing or unrecognised label.",
+        "The corpus file's fingerprint and modification time are unchanged after both commands.",
+        "Source data is opened read-only and is never modified, moved or copied into the repository.",
+        "Given the same configuration and the same input data, the output is identical.",
+        "Each execution emits a run-record JSON that 'rockagent run record' accepts with evidence_status 'complete': configuration, input fingerprints, code commit, dependency versions, command, logs, artifacts and evaluation records.",
+        "Automated tests use synthetic fixtures only, each labelled synthetic, and assert that a run on them is recorded with data_kind 'synthetic'.",
+        "Only the baseline method is implemented. No interface, option or dependency is added for a deferred method.",
+        "After the build the capability is 'implemented_unvalidated'. Nothing in code, documentation or output may describe it as validated."
+      ],
+      "status_after_build": "implemented_unvalidated"
+    }
+  ],
+  "deferred_methods": [
+    {
+      "capability_id": "information_retrieval",
+      "method": "BM25 ranking",
+      "rationale": "Would address length bias. Deferred until error analysis shows length bias is a real cause of failure.",
+      "disposition": "deferred"
+    },
+    {
+      "capability_id": "information_retrieval",
+      "method": "Dense sentence embeddings",
+      "rationale": "Would address vocabulary mismatch. Deferred until error analysis shows relevant rules are missed because of wording, and until a model is approved for use on rule text.",
+      "disposition": "deferred"
+    },
+    {
+      "capability_id": "information_retrieval",
+      "method": "Hybrid retrieval and cross-encoder re-ranking",
+      "rationale": "Only meaningful once a dense method has been evaluated. Deferred.",
+      "disposition": "deferred"
+    },
+    {
+      "capability_id": "information_retrieval",
+      "method": "Metadata-filtered retrieval",
+      "rationale": "Would remove superseded or out-of-scope rules. Deferred until the metadata is known to exist and misleading matches are shown to come from it.",
+      "disposition": "deferred"
+    },
+    {
+      "capability_id": "information_retrieval",
+      "method": "Similarity judged by a hosted language model",
+      "rationale": "Sends rule text to an external service and cannot be reproduced exactly. Excluded for this experiment.",
+      "disposition": "excluded"
+    }
+  ],
+  "deferred_capabilities": [
+    {
+      "capability_id": "clustering_classification",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "exploratory_data_analysis",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "graph_network_analysis",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "optimization",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "reproducibility_review",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "simulation",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "statistical_analysis",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "time_series_analysis",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    },
+    {
+      "capability_id": "visualization_reporting",
+      "status": "cataloged",
+      "reason": "Not required by this experiment."
+    }
+  ]
+}

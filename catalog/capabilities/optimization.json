@@ -1,0 +1,103 @@
+{
+  "id": "optimization",
+  "name": "Optimization",
+  "purpose": "Choose the best option from many under explicit constraints and a stated objective.",
+  "task_types": [
+    "resource_allocation",
+    "scheduling",
+    "constrained_selection"
+  ],
+  "appropriate_use_cases": [
+    "Allocating limited review effort across items by expected value.",
+    "Scheduling under capacity limits.",
+    "Selecting a set of items that meets coverage constraints at least cost."
+  ],
+  "inappropriate_use_cases": [
+    "Objectives nobody has agreed on.",
+    "Input estimates too uncertain to rank options.",
+    "Problems small enough to solve by inspection."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "objective",
+      "description": "An agreed, quantified objective."
+    },
+    {
+      "id": "constraints",
+      "description": "Explicit constraints with numeric limits."
+    },
+    {
+      "id": "decision_inputs",
+      "description": "Values for the costs, benefits and capacities the model needs, with their source."
+    }
+  ],
+  "optional_data": [
+    "Uncertainty ranges for the inputs.",
+    "The current manual solution, for comparison."
+  ],
+  "baseline_method": {
+    "name": "Greedy heuristic against current practice",
+    "description": "Rank options by benefit per unit cost and take them until a constraint binds; compare with the current manual solution."
+  },
+  "advanced_methods": [
+    "Linear and mixed-integer programming.",
+    "Constraint programming.",
+    "Robust or stochastic optimization."
+  ],
+  "evaluation_metrics": [
+    "Objective value against current practice.",
+    "Constraint violations (must be zero).",
+    "Sensitivity of the solution to input changes.",
+    "Acceptance of the solution by the people who must carry it out."
+  ],
+  "common_failure_modes": [
+    "Optimizing a proxy that diverges from the real goal.",
+    "Unmodelled constraints making the solution unusable.",
+    "False precision from uncertain inputs.",
+    "A fragile solution that changes completely with small input changes."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "Python standard library."
+    ],
+    "advanced": [
+      "scipy.optimize.",
+      "PuLP or OR-Tools."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Problem statement and greedy baseline",
+      "description": "A machine-readable problem statement and a greedy solver compared with the current manual solution.",
+      "acceptance_criteria": [
+        "Every constraint is checked and violations are reported.",
+        "The comparison with current practice uses the same inputs."
+      ]
+    },
+    {
+      "title": "Exact solver",
+      "description": "A mathematical-programming formulation of the same problem.",
+      "acceptance_criteria": [
+        "Matches or beats the greedy baseline on recorded cases."
+      ]
+    }
+  ],
+  "related_skills": [],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

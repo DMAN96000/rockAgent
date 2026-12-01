@@ -1,0 +1,105 @@
+{
+  "id": "time_series_analysis",
+  "name": "Time-series analysis",
+  "purpose": "Describe how a quantity changes over time, detect changes, and forecast.",
+  "task_types": [
+    "trend_analysis",
+    "forecasting",
+    "change_detection",
+    "seasonality"
+  ],
+  "appropriate_use_cases": [
+    "Describing trend and seasonality in a regularly measured quantity.",
+    "Checking whether a level changed after a known date.",
+    "Short-horizon forecasts with stated error."
+  ],
+  "inappropriate_use_cases": [
+    "Series with too few observations to show a season.",
+    "Attributing a change to a cause from timing alone.",
+    "Forecasting across a known structural break."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "timestamped_measurements",
+      "description": "Measurements with reliable timestamps at a known frequency."
+    },
+    {
+      "id": "history_length",
+      "description": "Enough history for the question: at least two full cycles if seasonality matters."
+    },
+    {
+      "id": "definition_stability",
+      "description": "Knowledge of whether the way the quantity is measured changed during the period."
+    }
+  ],
+  "optional_data": [
+    "A calendar of known events and rule changes.",
+    "Related series for comparison."
+  ],
+  "baseline_method": {
+    "name": "Naive and seasonal-naive forecast",
+    "description": "Last value, or the value one season earlier, evaluated by rolling-origin backtest; trend described by a moving average."
+  },
+  "advanced_methods": [
+    "Exponential smoothing.",
+    "ARIMA.",
+    "Change-point detection.",
+    "Interrupted time-series regression."
+  ],
+  "evaluation_metrics": [
+    "Mean absolute error and MASE on rolling-origin backtests.",
+    "Forecast interval coverage.",
+    "Detection delay and false-alarm rate for change detection."
+  ],
+  "common_failure_modes": [
+    "Evaluating on a random split, which lets the future inform the past.",
+    "Mistaking a measurement change for a real change.",
+    "Irregular or missing timestamps treated as regular.",
+    "Over-fitting a short series."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "Python standard library."
+    ],
+    "advanced": [
+      "pandas.",
+      "statsmodels.",
+      "ruptures."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Naive baselines with rolling-origin backtest",
+      "description": "Naive and seasonal-naive forecasts scored on a rolling-origin backtest.",
+      "acceptance_criteria": [
+        "No forecast uses data dated after its origin.",
+        "Reports error by horizon."
+      ]
+    },
+    {
+      "title": "Trend description",
+      "description": "Moving-average trend and seasonal profile with the method recorded.",
+      "acceptance_criteria": [
+        "Window lengths are part of the recorded configuration."
+      ]
+    }
+  ],
+  "related_skills": [],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

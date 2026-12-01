@@ -1,0 +1,101 @@
+{
+  "id": "exploratory_data_analysis",
+  "name": "Exploratory data analysis",
+  "purpose": "Establish what a dataset actually contains before any method is chosen: structure, completeness, distributions, duplicates and obvious quality problems.",
+  "task_types": [
+    "data_profiling",
+    "data_quality_assessment",
+    "distribution_summary"
+  ],
+  "appropriate_use_cases": [
+    "First look at a dataset whose contents are known only from description.",
+    "Checking whether the fields an experiment needs exist and are populated.",
+    "Finding duplicates, missing values, outliers and inconsistent coding before modelling."
+  ],
+  "inappropriate_use_cases": [
+    "Confirming a hypothesis: patterns found while exploring are leads, not findings.",
+    "Any conclusion about cause and effect.",
+    "Substituting for a pre-specified evaluation."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "tabular_or_text_data",
+      "description": "The dataset itself in a machine-readable form (delimited text, spreadsheet, JSON lines or database extract)."
+    },
+    {
+      "id": "field_descriptions",
+      "description": "A description of what each field is meant to hold, even if informal."
+    }
+  ],
+  "optional_data": [
+    "A data dictionary or schema.",
+    "Record counts from the source system, to check the extract is complete."
+  ],
+  "baseline_method": {
+    "name": "Per-field profile",
+    "description": "Row and field counts, types, missing-value share, distinct counts, most frequent values, numeric ranges and quantiles, text length distribution, exact-duplicate count."
+  },
+  "advanced_methods": [
+    "Near-duplicate detection.",
+    "Cross-field consistency rules.",
+    "Drift comparison between extracts."
+  ],
+  "evaluation_metrics": [
+    "Share of fields profiled.",
+    "Agreement of profile counts with source-system counts.",
+    "Number of data-quality issues confirmed by the data owner."
+  ],
+  "common_failure_modes": [
+    "Treating an exploratory pattern as a tested result.",
+    "Profiling a sample and reporting it as the whole dataset.",
+    "Silent type coercion hiding malformed values.",
+    "Looking at outcome fields before the evaluation set is fixed, which leaks information into later experiments."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "Python standard library (csv, json, statistics)."
+    ],
+    "advanced": [
+      "pandas for large or wide tables.",
+      "openpyxl for spreadsheet inputs."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Baseline profile",
+      "description": "A script that reads one dataset read-only and writes a per-field profile report plus a run record.",
+      "acceptance_criteria": [
+        "Reports row count, field count and per-field missing share, distinct count and type.",
+        "Reports exact-duplicate rows and duplicate identifiers.",
+        "States whether the whole dataset or a sample was read, and the sample rule if sampled."
+      ]
+    },
+    {
+      "title": "Quality rules",
+      "description": "Named, reviewable data-quality checks specific to a data source.",
+      "acceptance_criteria": [
+        "Each rule has an owner-confirmed definition."
+      ]
+    }
+  ],
+  "related_skills": [
+    "xlsx (Anthropic, Apache-2.0): reading spreadsheet inputs. Not extracted; see research_guide/SKILL_SOURCES.md."
+  ],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

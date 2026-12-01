@@ -1,0 +1,105 @@
+{
+  "id": "simulation",
+  "name": "Simulation",
+  "purpose": "Explore what could happen under stated assumptions when the real system cannot be experimented on.",
+  "task_types": [
+    "scenario_analysis",
+    "what_if",
+    "uncertainty_propagation"
+  ],
+  "appropriate_use_cases": [
+    "Propagating uncertain inputs through a calculation to a range of outcomes.",
+    "Comparing policies under explicit assumptions.",
+    "Generating data with known truth to test another method."
+  ],
+  "inappropriate_use_cases": [
+    "Presenting simulated outcomes as observed outcomes.",
+    "Systems whose mechanism is not understood well enough to model.",
+    "Replacing an available real-data evaluation."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "process_model",
+      "description": "An explicit description of the process being simulated."
+    },
+    {
+      "id": "input_distributions",
+      "description": "Distributions or ranges for uncertain inputs, each with its source."
+    },
+    {
+      "id": "validation_reference",
+      "description": "Some real observations to check the simulation against."
+    }
+  ],
+  "optional_data": [
+    "Expert-elicited ranges where data is missing.",
+    "Historical scenarios to replay."
+  ],
+  "baseline_method": {
+    "name": "Monte Carlo over stated input ranges",
+    "description": "Sample inputs from stated distributions, run the calculation many times, and report the outcome distribution with the seed recorded."
+  },
+  "advanced_methods": [
+    "Discrete-event simulation.",
+    "Agent-based models.",
+    "Sensitivity analysis (Sobol indices).",
+    "Calibration against observations."
+  ],
+  "evaluation_metrics": [
+    "Agreement of simulated and observed outcomes where both exist.",
+    "Stability of results across seeds and run counts.",
+    "Sensitivity of conclusions to each assumption."
+  ],
+  "common_failure_modes": [
+    "Simulated results quoted as evidence about the real world.",
+    "Assumptions that decide the outcome hidden in defaults.",
+    "Too few runs for stable tail estimates.",
+    "A model tuned until it shows the expected answer."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "Python standard library (random, statistics)."
+    ],
+    "advanced": [
+      "numpy.",
+      "simpy.",
+      "SALib."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation.",
+    "Simulated and synthetic outputs must be labelled as such everywhere they appear and are never recorded as real-data results."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Monte Carlo baseline",
+      "description": "A seeded Monte Carlo runner over a declared set of input distributions.",
+      "acceptance_criteria": [
+        "Every assumption is in the recorded configuration, none in code defaults.",
+        "Outputs are labelled as simulated."
+      ]
+    },
+    {
+      "title": "Sensitivity report",
+      "description": "One-at-a-time sensitivity of the outcome to each input.",
+      "acceptance_criteria": [
+        "Identifies which assumptions change the conclusion."
+      ]
+    }
+  ],
+  "related_skills": [],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

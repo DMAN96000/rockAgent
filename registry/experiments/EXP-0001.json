@@ -1,0 +1,280 @@
+{
+  "id": "EXP-0001",
+  "title": "Historical compliance-rule similarity",
+  "question_id": "Q-0001",
+  "status": "draft",
+  "proposal_provenance": "generated_proposal",
+  "proposal": {
+    "business_question": "Given a compliance rule, can a TF-IDF text-similarity ranking put genuinely related historical rules in its top five results often enough, and misleading ones rarely enough, to be useful to an analyst as a starting shortlist?",
+    "decision_supported": "Whether to offer analysts a text-similarity shortlist of historical rules, built on the TF-IDF baseline, or to stop and redesign before investing further. Inferred from the brief; to be confirmed by the owner.",
+    "available_data": [
+      {
+        "name": "historical_compliance_rules",
+        "description": "The body of current and historical compliance rules to search. Not inspected: its location, format, size and field names are unknown.",
+        "fields": [
+          "rule_id (required): stable unique identifier",
+          "rule_text (required): full text of the rule",
+          "effective_date (wanted): to restrict results to rules earlier than the query",
+          "status (wanted): active, superseded or retired",
+          "category or topic (wanted): to stratify the evaluation sample",
+          "superseded_by or amends (optional): known links between rules",
+          "source or jurisdiction (optional)"
+        ],
+        "provenance": "assumed"
+      }
+    ],
+    "unavailable_data": [
+      {
+        "name": "Existing relevance labels",
+        "impact": "No labelled pairs of similar rules are known to exist. Relevance has to be judged by people for this experiment, and recall cannot be measured."
+      },
+      {
+        "name": "Records of which historical rules analysts actually consulted",
+        "impact": "There is no behavioural evidence of usefulness, so the evaluation rests on expert judgment alone."
+      }
+    ],
+    "data_limitations": [
+      "The rule data has not been inspected. Every field listed is an assumption until the extract is profiled.",
+      "Recall is not measured. The experiment can show whether the top five results are good; it cannot show that relevant rules are not being missed.",
+      "Judgments come from a small number of experts and reflect their view of relevance.",
+      "A result on this corpus says nothing about other document types."
+    ],
+    "assumptions": [
+      "The task is retrieval of similar historical rules for reuse of earlier analysis, not de-duplication or change tracking.",
+      "Rule text is machine-readable, mostly in one language, with one record and one stable identifier per rule.",
+      "Experts can judge about 200 query and result pairs, with a second expert judging one pair in five.",
+      "A person reviews every shortlist; no action is taken automatically on a match.",
+      "If rules carry an effective date, 'historical' means dated before the query rule."
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "statement": "TF-IDF cosine similarity over rule text returns mostly relevant historical rules: mean Precision@5 is at least 0.60.",
+        "falsified_if": "Mean Precision@5 is below 0.40."
+      },
+      {
+        "id": "H2",
+        "statement": "Lexical similarity rarely returns a rule that looks like precedent but would mislead: the misleading-match rate is at most 0.10.",
+        "falsified_if": "The misleading-match rate is above 0.20."
+      }
+    ],
+    "baseline": {
+      "capability_id": "information_retrieval",
+      "method": "TF-IDF with cosine similarity",
+      "description": "Each rule becomes a TF-IDF weighted vector of its unigrams (lower-cased, English stop words removed, sublinear term frequency, smoothed inverse document frequency, L2-normalised), fitted on the whole corpus. For each query rule every other eligible rule is scored by cosine similarity and the five highest are returned. There is no trivial method below this that a sceptical reader would accept as a fair attempt at text similarity."
+    },
+    "candidate_methods": [
+      {
+        "capability_id": "information_retrieval",
+        "method": "TF-IDF with cosine similarity",
+        "rationale": "Simplest credible method, deterministic, explainable term by term, no model download and no data leaving the environment.",
+        "disposition": "baseline"
+      },
+      {
+        "capability_id": "information_retrieval",
+        "method": "BM25 ranking",
+        "rationale": "Would address length bias. Deferred until error analysis shows length bias is a real cause of failure.",
+        "disposition": "deferred"
+      },
+      {
+        "capability_id": "information_retrieval",
+        "method": "Dense sentence embeddings",
+        "rationale": "Would address vocabulary mismatch. Deferred until error analysis shows relevant rules are missed because of wording, and until a model is approved for use on rule text.",
+        "disposition": "deferred"
+      },
+      {
+        "capability_id": "information_retrieval",
+        "method": "Hybrid retrieval and cross-encoder re-ranking",
+        "rationale": "Only meaningful once a dense method has been evaluated. Deferred.",
+        "disposition": "deferred"
+      },
+      {
+        "capability_id": "information_retrieval",
+        "method": "Metadata-filtered retrieval",
+        "rationale": "Would remove superseded or out-of-scope rules. Deferred until the metadata is known to exist and misleading matches are shown to come from it.",
+        "disposition": "deferred"
+      },
+      {
+        "capability_id": "information_retrieval",
+        "method": "Similarity judged by a hosted language model",
+        "rationale": "Sends rule text to an external service and cannot be reproduced exactly. Excluded for this experiment.",
+        "disposition": "excluded"
+      }
+    ],
+    "evaluation_set": {
+      "description": "40 query rules, each with its top five retrieved historical rules: 200 query and result pairs judged by subject-matter experts.",
+      "size": 40,
+      "construction": "Drawn at random with a recorded seed, stratified by rule category and period if those fields exist, from rules that have at least five eligible candidates. The list of query identifiers is saved and fingerprinted before any retrieval is run, and is not changed afterwards. If per-query Precision@5 has a standard deviation near 0.3, which is an assumption, 40 queries give a 95% interval on the mean of about plus or minus 0.09, narrow enough to separate the success threshold from the failure threshold.",
+      "requires_human_judgments": true,
+      "judgment_protocol": "Each pair gets exactly one label. relevant: the historical rule addresses the same obligation or subject as the query, and an analyst would use it as precedent. partially_relevant: related topic, but not the same obligation. not_relevant: unrelated. misleading: looks like precedent on the surface, but treating it as precedent would lead to a wrong conclusion, for example an opposite requirement, a different scope or entity type, or a superseded rule whose requirement has materially changed. Judges see the two rule texts only. Rank, similarity score and method are hidden, and pairs are presented in shuffled order. One expert judges all 200 pairs; a second expert independently judges a random 40 of them. Agreement is reported as Cohen's kappa on relevant versus not relevant. The first judge's labels are used for the metrics. The written label definitions are agreed with the judges before judging starts."
+    },
+    "metrics": [
+      {
+        "id": "precision_at_5",
+        "name": "Precision@5",
+        "definition": "For each query, the number of its top five results labelled relevant, divided by 5. The metric is the mean over all evaluated queries. partially_relevant counts as not relevant. Reported with a 95% bootstrap interval resampled over queries.",
+        "direction": "higher_is_better"
+      },
+      {
+        "id": "misleading_match_rate",
+        "name": "Misleading-match rate",
+        "definition": "The number of top-five results labelled misleading, over all evaluated queries, divided by 5 times the number of evaluated queries. Reported with a 95% bootstrap interval resampled over queries.",
+        "direction": "lower_is_better"
+      },
+      {
+        "id": "lenient_precision_at_5",
+        "name": "Lenient Precision@5",
+        "definition": "As Precision@5, but counting both relevant and partially_relevant. Secondary: shows how much of the shortfall is near misses.",
+        "direction": "higher_is_better"
+      },
+      {
+        "id": "queries_with_misleading_match",
+        "name": "Share of queries with a misleading match",
+        "definition": "The share of evaluated queries with at least one top-five result labelled misleading. Secondary: how often an analyst would meet a misleading result.",
+        "direction": "lower_is_better"
+      },
+      {
+        "id": "judge_agreement_kappa",
+        "name": "Judge agreement",
+        "definition": "Cohen's kappa between the two judges on the double-judged pairs, with labels collapsed to relevant versus not relevant.",
+        "direction": "higher_is_better"
+      }
+    ],
+    "success_thresholds": [
+      {
+        "metric": "precision_at_5",
+        "op": ">=",
+        "value": 0.6
+      },
+      {
+        "metric": "misleading_match_rate",
+        "op": "<=",
+        "value": 0.1
+      }
+    ],
+    "failure_thresholds": [
+      {
+        "metric": "precision_at_5",
+        "op": "<",
+        "value": 0.4
+      },
+      {
+        "metric": "misleading_match_rate",
+        "op": ">",
+        "value": 0.2
+      }
+    ],
+    "stopping_conditions": [
+      "Before building: stop if rule text is not available in machine-readable form with a stable identifier, or if no expert is available to judge.",
+      "Before retrieval: stop if fewer than 40 rules have five eligible candidates. A smaller run may proceed only as a pilot, and a pilot cannot validate the capability.",
+      "During judging: if Cohen's kappa on the double-judged pairs is below 0.40, pause, revise the label definitions with the judges once, and re-judge. If it is still below 0.40, stop: relevance is not yet defined well enough to measure.",
+      "After scoring, failure: stop work on TF-IDF. Record it as a failed approach, categorise every non-relevant and misleading result by cause, and propose a different method only if those causes point to one.",
+      "After scoring, success: stop. Do not build an advanced method. The next step is a decision on use, and a recall check if completeness matters.",
+      "After scoring, in between: the result is inconclusive. Do the same error analysis, then decide whether a larger evaluation set or a specific change is justified. Do not move the thresholds."
+    ],
+    "capability_requirements": [
+      {
+        "capability_id": "information_retrieval",
+        "reason": "Provides the baseline: TF-IDF retrieval, the blind judgment sheet and the scoring of judgments into the two primary metrics.",
+        "build_spec": {
+          "module": "src/rockagent/capabilities/information_retrieval/tfidf_baseline.py, in a new 'capabilities' package. It is the first execution module in the repository.",
+          "interface": [
+            "python -m rockagent.capabilities.information_retrieval.tfidf_baseline retrieve --config CONFIG.json --out OUT_DIR",
+            "python -m rockagent.capabilities.information_retrieval.tfidf_baseline score --config CONFIG.json --results OUT_DIR/results.csv --judgments JUDGMENTS.csv --out OUT_DIR"
+          ],
+          "inputs": [
+            "Corpus file (CSV or JSON lines), opened read-only. Field names come from the configuration: identifier and text are required; effective date and status are optional.",
+            "Query list: a text file of rule identifiers, one per line, fixed before retrieval.",
+            "For scoring: the completed judgment sheet, with exactly one label per query and result pair."
+          ],
+          "configuration": [
+            "corpus_path, query_ids_path, id_field, text_field, and optionally date_field and status_field",
+            "top_k: 5",
+            "Text normalisation: Unicode NFKC, lower-case, tokens of two or more letters or digits",
+            "Stop words: the English list built into scikit-learn, with the library version recorded",
+            "Vectoriser: unigrams, sublinear term frequency, smoothed inverse document frequency, L2 normalisation, fitted on the whole corpus",
+            "Candidate filter: exclude the query itself; exclude rules whose normalised text is identical to the query's; if date_field is set, keep only rules dated before the query",
+            "Random seed, used for shuffling the judgment sheet and for the bootstrap",
+            "Bootstrap resamples: 2000"
+          ],
+          "behaviour": [
+            "retrieve: for each query, score every eligible rule by cosine similarity and keep the top k. Ties are broken by rule identifier so that the output is deterministic.",
+            "retrieve: a query with fewer than k eligible candidates is reported and left out of the metrics. Results are never padded.",
+            "retrieve: rules excluded as exact duplicates of a query are listed in their own file, because duplicates are a finding in their own right.",
+            "score: refuses to run unless every pair in the results has exactly one valid label.",
+            "score: computes each metric exactly as defined in this proposal, with a 95% bootstrap interval resampled over queries."
+          ],
+          "outputs": [
+            "results.csv: query_id, rank, candidate_id, cosine_score",
+            "judgment_sheet.csv: pair_id, query_id, query_text, candidate_id, candidate_text, label (empty). Rows are shuffled; rank and score are left out.",
+            "excluded_duplicates.csv and skipped_queries.csv",
+            "metrics.json: each metric with its value, interval and number of queries",
+            "run_record.json in the format 'rockagent run record' accepts: fingerprints of the corpus, query list, judgment file, log and outputs; the git commit; Python and dependency versions; the exact command",
+            "run.log"
+          ],
+          "tests": [
+            "All fixtures are small synthetic corpora, stored under tests/fixtures with SYNTHETIC in the file name and in a header line.",
+            "No test reads real rule data."
+          ],
+          "out_of_scope": [
+            "BM25, embeddings, hybrid retrieval, re-ranking and any vector index.",
+            "A user interface for judging: judges fill in the CSV.",
+            "Any service, API or scheduled job.",
+            "Changes to the platform chassis beyond adding this module."
+          ],
+          "open_decisions": [
+            "Whether scikit-learn may be installed where the rule data is held. If not, the same behaviour is implemented with the standard library and the configuration records that.",
+            "The corpus file format and the real field names, unknown until the extract is inspected.",
+            "Whether rules carry an effective date, which decides whether the date filter is used."
+          ],
+          "acceptance_criteria": [
+            "On a synthetic fixture, a query never appears in its own results, and a rule with identical text is listed as an excluded duplicate.",
+            "On a synthetic fixture built with known near-copies, each near-copy is ranked first for its source rule.",
+            "Running retrieve twice with the same configuration and data produces byte-identical results.csv.",
+            "The judgment sheet has no rank or score column, and its row order does not follow rank.",
+            "score reproduces hand-computed Precision@5 and misleading-match rate on a synthetic judgment file.",
+            "score refuses a judgment file with a missing or unrecognised label.",
+            "The corpus file's fingerprint and modification time are unchanged after both commands."
+          ]
+        }
+      }
+    ],
+    "execution_plan": [
+      "Inspect the rule extract by hand and record, as observed facts, which fields exist, how many rules there are and how many have text. Update the question's data-readiness entries. No analysis capability is built for this step.",
+      "The owner confirms the decision, the label definitions and the thresholds, then approves the experiment.",
+      "Build the TF-IDF baseline module to the next-build specification. It is then implemented_unvalidated.",
+      "Draw the 40 query rules with a recorded seed, save the list and fingerprint it.",
+      "Run retrieve to produce the results and the blind judgment sheet.",
+      "Experts label all 200 pairs; a second expert labels 40 of them.",
+      "Run score to produce the metrics and the run record.",
+      "Record the run with 'rockagent run record'.",
+      "Read every non-relevant and misleading result and assign a cause to each.",
+      "The owner records the interpretation and decision with 'rockagent experiment conclude', and reviews any proposed lessons."
+    ]
+  },
+  "approval": null,
+  "observed_results": [],
+  "interpretation": null,
+  "limitations": [],
+  "decision": null,
+  "lessons_learned": [],
+  "recommended_next_build": "NB-0001",
+  "history": [
+    {
+      "at": "2026-12-01T09:24:08Z",
+      "action": "created",
+      "by": "Claude (assistant)"
+    },
+    {
+      "at": "2026-12-01T09:24:31Z",
+      "action": "proposal_updated",
+      "by": "Claude (assistant)"
+    },
+    {
+      "at": "2026-12-01T09:24:31Z",
+      "action": "next_build_generated",
+      "by": "Claude (assistant)",
+      "next_build_id": "NB-0001"
+    }
+  ]
+}

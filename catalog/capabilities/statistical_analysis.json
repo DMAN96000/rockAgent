@@ -1,0 +1,106 @@
+{
+  "id": "statistical_analysis",
+  "name": "Statistical analysis",
+  "purpose": "Estimate quantities and compare groups with stated uncertainty.",
+  "task_types": [
+    "group_comparison",
+    "association_testing",
+    "estimation",
+    "hypothesis_testing"
+  ],
+  "appropriate_use_cases": [
+    "Comparing a metric between two methods or two groups.",
+    "Estimating a rate or mean with a confidence interval.",
+    "Testing a pre-specified hypothesis."
+  ],
+  "inappropriate_use_cases": [
+    "Testing many hypotheses found by exploring the same data, without correction.",
+    "Causal claims from observational data without a causal design.",
+    "Samples too small for the effect that matters."
+  ],
+  "minimum_data_requirements": [
+    {
+      "id": "defined_outcome",
+      "description": "A measured outcome with a clear definition and unit of analysis."
+    },
+    {
+      "id": "sampling_description",
+      "description": "How the records were selected, so that it is known what population the result speaks for."
+    },
+    {
+      "id": "sample_size",
+      "description": "The number of independent units, which must be enough to detect the effect that matters."
+    }
+  ],
+  "optional_data": [
+    "Covariates for adjustment.",
+    "A prior study or pilot to set the expected effect size."
+  ],
+  "baseline_method": {
+    "name": "Descriptive estimate with a confidence interval",
+    "description": "Point estimate plus a bootstrap or exact interval; for two groups, the difference and its interval."
+  },
+  "advanced_methods": [
+    "Regression adjustment.",
+    "Mixed-effects models for clustered data.",
+    "Bayesian estimation.",
+    "Multiple-comparison correction.",
+    "Power analysis."
+  ],
+  "evaluation_metrics": [
+    "Interval width relative to the decision threshold.",
+    "Coverage of the interval on simulated data with known truth.",
+    "Robustness of the conclusion to reasonable analysis choices."
+  ],
+  "common_failure_modes": [
+    "Choosing the test after seeing the data.",
+    "Treating non-independent records as independent.",
+    "Reading a non-significant result as evidence of no effect.",
+    "Reporting a p-value without the effect size.",
+    "Uncorrected multiple comparisons."
+  ],
+  "required_dependencies": {
+    "baseline": [
+      "Python standard library (statistics, random)."
+    ],
+    "advanced": [
+      "scipy.",
+      "statsmodels."
+    ]
+  },
+  "environment_assumptions": [
+    "Python 3.10 or later; exact version recorded in every run record.",
+    "Runs wherever the source data is permitted to be; the platform does not move data."
+  ],
+  "security_and_approval": [
+    "Source data is read-only and stays where it is; only fingerprints and aggregate results enter the registry.",
+    "Any new third-party dependency needs your approval and a licence check before installation."
+  ],
+  "implementation_sequence": [
+    {
+      "title": "Estimate with interval",
+      "description": "Functions that return an estimate and its interval for a mean, a proportion and a difference between two groups.",
+      "acceptance_criteria": [
+        "Interval method and resample count are part of the recorded configuration.",
+        "Random seed is recorded and results are reproducible from it."
+      ]
+    },
+    {
+      "title": "Pre-specified test",
+      "description": "One hypothesis test chosen and recorded before the data is analysed.",
+      "acceptance_criteria": [
+        "Test, hypothesis and threshold appear in the approved proposal."
+      ]
+    }
+  ],
+  "related_skills": [],
+  "activation_evidence_required": [
+    "An approved experiment that lists this capability as required.",
+    "Minimum data requirements assessed for that experiment, none of them unmet."
+  ],
+  "status": "cataloged",
+  "implementation": null,
+  "blocked": null,
+  "validations": [],
+  "history": []
+}

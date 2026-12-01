@@ -1,0 +1,90 @@
+{
+  "id": "Q-0001",
+  "title": "Historical compliance-rule similarity",
+  "question": "Given a compliance rule, which historical rules are most similar to it, and is a text-similarity ranking good enough to give an analyst a useful shortlist?",
+  "decision_supported": "Whether to offer analysts a text-similarity shortlist of historical rules, built on the simplest credible method, or to stop and redesign before investing further. Inferred from the brief; to be confirmed by the owner.",
+  "task_types": [
+    "similarity_retrieval"
+  ],
+  "statements": [
+    {
+      "kind": "user_claim",
+      "text": "Historical compliance-rule similarity is the first use case for the platform.",
+      "source": "DESIGN_SKILL_CANDIDATES.md, Phase 5"
+    },
+    {
+      "kind": "observed_fact",
+      "text": "When the chassis was built the repository held only README.md and the brief. It held no rule data, no data description and no WORK_COPILOT_PROMPT.md.",
+      "source": "git ls-tree of main at commit 28a7ea0, inspected 2026-12-01"
+    },
+    {
+      "kind": "assumption",
+      "text": "The task is: given one compliance rule, retrieve the historical rules most similar to it, so that an analyst can find and reuse earlier analysis. If the real aim is de-duplication or tracking how a rule changed, the evaluation set and the judgment labels must change."
+    },
+    {
+      "kind": "assumption",
+      "text": "The decision recorded for this question was inferred from the brief, not stated by the user."
+    },
+    {
+      "kind": "assumption",
+      "text": "Rule text exists in machine-readable form, mostly in one language, with one record and one stable identifier per rule."
+    },
+    {
+      "kind": "assumption",
+      "text": "Subject-matter experts can judge about 200 query and result pairs."
+    },
+    {
+      "kind": "assumption",
+      "text": "A person reviews every shortlist. No action is taken automatically on a match."
+    }
+  ],
+  "data": [
+    {
+      "name": "historical_compliance_rules",
+      "description": "The body of current and historical compliance rules to search. Not inspected: its location, format, size and field names are unknown.",
+      "fields": [
+        "rule_id (required): stable unique identifier",
+        "rule_text (required): full text of the rule",
+        "effective_date (wanted): to restrict results to rules earlier than the query",
+        "status (wanted): active, superseded or retired",
+        "category or topic (wanted): to stratify the evaluation sample",
+        "superseded_by or amends (optional): known links between rules",
+        "source or jurisdiction (optional)"
+      ],
+      "provenance": "assumed"
+    }
+  ],
+  "unavailable_data": [
+    {
+      "name": "Existing relevance labels",
+      "impact": "No labelled pairs of similar rules are known to exist. Relevance has to be judged by people for this experiment, and recall cannot be measured."
+    },
+    {
+      "name": "Records of which historical rules analysts actually consulted",
+      "impact": "There is no behavioural evidence of usefulness, so the evaluation rests on expert judgment alone."
+    }
+  ],
+  "requirement_status": {},
+  "constraints": [
+    "Rule text stays in the environment where it is held. Only fingerprints and aggregate metrics enter this registry.",
+    "No execution capability is built before the experiment is approved."
+  ],
+  "history": [
+    {
+      "at": "2026-12-01T09:24:08Z",
+      "action": "created",
+      "by": "Claude (assistant)"
+    },
+    {
+      "at": "2026-12-01T09:24:08Z",
+      "action": "updated",
+      "by": "Claude (assistant)",
+      "fields": [
+        "constraints",
+        "data",
+        "statements",
+        "unavailable_data"
+      ]
+    }
+  ]
+}
